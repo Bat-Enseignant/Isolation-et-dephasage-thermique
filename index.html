@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Isolation et déphasage thermique</title>
+<meta name="claude:search" content="Cours interactif de lycée professionnel bâtiment sur l'isolation et le déphasage thermique. Une maquette 3D coupée d'une maison montre les températures dans les couches du mur et du plafond sous combles, en hiver et pendant une journée d'été. L'élève compare des isolants minéraux, biosourcés et synthétiques dans un banc d'essai, lit leurs fiches et passe une évaluation sur 20.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/cours.css">
+</head>
+<body class="niv-d">
+<header>
+  <h1>Isolation et déphasage thermique<small>Isolants, matériaux et confort d'été — maquette « Étude de cas n°8 »</small></h1>
+  <div class="niv" role="group" aria-label="Niveau">
+    <button data-niv="d" class="on" title="Seconde : l'essentiel">Découverte</button>
+    <button data-niv="a" title="Première, terminale : λ, ρ, c, détails des matériaux">Approfondi</button>
+  </div>
+  <nav class="chap" id="chap">
+    <button data-ch="accueil" class="on">Accueil</button>
+    <button data-ch="hiver">1. Hiver : isoler</button>
+    <button data-ch="ete">2. Été : le déphasage</button>
+    <button data-ch="iso">3. Les isolants</button>
+    <button data-ch="banc">4. Banc d'essai</button>
+    <button data-ch="retenir">5. À retenir</button>
+    <button data-ch="eval">6. Évaluation</button>
+  </nav>
+</header>
+
+<div class="layout">
+  <section id="viewer">
+    <div id="gl"></div>
+    <div id="tags"></div>
+    <div id="loading">Chargement de la maquette…</div>
+    <div class="ov" id="vbtn">
+      <button data-v="coupe" class="on">Coupe</button>
+      <button data-v="mur">Zoom mur</button>
+      <button data-v="combles">Zoom combles</button>
+      <button data-v="trois4">3/4</button>
+      <span style="width:8px"></span>
+      <button data-m="temp" class="on" title="Couleur = température">Températures</button>
+      <button data-m="mat" title="Couleur = matériau">Matériaux</button>
+    </div>
+    <div class="ov" id="legend">
+      <div id="legT">Température</div>
+      <div class="bar" id="legBar"></div>
+      <div class="tk"><span>−5</span><span>5</span><span>15</span><span>25</span><span>35</span><span>45 °C</span></div>
+      <div id="legRoom" style="margin-top:4px;color:var(--mute)"></div>
+    </div>
+    <div class="ov hidden" id="clock"><div class="h" id="clockH">06:00</div><div class="s" id="clockS">journée d'été</div></div>
+    <div class="ov" id="loupeBox">
+      <div class="t"><span id="loupeT">Loupe sur la paroi</span><span id="loupeR"></span><button id="bLoupe" title="Réduire / agrandir la loupe">▾ réduire</button></div>
+      <canvas id="loupe"></canvas>
+    </div>
+    <div class="ov hidden" id="ctrl">
+      <button class="ctl" id="bPlay" title="Lecture / pause">▶</button>
+      <span class="cond">Heure</span>
+      <input type="range" id="hour" min="0" max="24" step="0.05" value="6" aria-label="Heure de la journée">
+      <button class="ctl" id="bSpeed" title="Vitesse">×1</button>
+    </div>
+    <div id="hint" style="opacity:0"></div>
+  </section>
+
+  <aside id="panel">
+    <!-- ================= ACCUEIL ================= -->
+    <div class="ch" data-ch="accueil">
+      <h2>Deux maisons, deux étés</h2>
+      <p>Deux maisons ont <b>la même isolation l'hiver</b>. En août, l'une reste fraîche, l'autre devient une étuve à l'étage. <b>Pourquoi ?</b></p>
+      <p>Réponse dans ce cours : tout dépend du <b>matériau isolant</b> et de son <b>déphasage</b>.</p>
+      <div class="gal">
+        <figure><img src="img/ete.webp" alt="Coupe de la maison en été" data-zoom><figcaption>Été</figcaption></figure>
+        <figure><img src="img/pluie.webp" alt="Coupe de la maison sous la pluie" data-zoom><figcaption>Mi-saison</figcaption></figure>
+        <figure><img src="img/hiver.webp" alt="Coupe de la maison en hiver" data-zoom><figcaption>Hiver</figcaption></figure>
+      </div>
+      <p style="font-size:.85rem;color:var(--mute)">En jaune : l'isolant, à l'intérieur des murs, sur le plafond de l'étage et sous la dalle.</p>
+      <h3>Ce que tu vas apprendre</h3>
+      <div class="obj">
+        <ul style="margin:.2rem 0;padding-left:1.1rem">
+          <li>Lire une paroi <b>couche par couche</b> et repérer celle qui isole.</li>
+          <li>Comprendre <b>λ (lambda)</b> : plus il est petit, plus le matériau isole.</li>
+          <li>Comprendre le <b>déphasage</b> : le retard de la chaleur d'été à travers la paroi.</li>
+          <li>Connaître les isolants <b>minéraux, biosourcés et synthétiques</b>, leurs atouts et leurs limites.</li>
+        </ul>
+      </div>
+      <p class="approf"><b>Niveau Approfondi :</b> tu verras aussi la masse volumique ρ, la capacité thermique c et les détails de chaque matériau (feu, vapeur d'eau, environnement).</p>
+      <p>Dans la maquette 3D : <b>clic gauche</b> pour tourner, <b>molette</b> pour zoomer, <b>clic droit</b> pour te déplacer. Clique sur une couche pour savoir ce que c'est.</p>
+      <div class="row"><button class="btn pri" data-go="hiver">Commencer : l'hiver →</button></div>
+    </div>
+
+    <!-- ================= HIVER ================= -->
+    <div class="ch hidden" data-ch="hiver">
+      <h2>1. Hiver : garder la chaleur</h2>
+      <p>Dehors il fait <b>0 °C</b>, dedans on chauffe à <b>20 °C</b>. La chaleur cherche toujours à aller <b>du chaud vers le froid</b> : elle traverse le mur pour s'échapper.</p>
+      <div class="row">
+        <span>Paroi :</span><button class="btn on" data-paroi="mur">Mur</button><button class="btn" data-paroi="combles">Plafond sous combles</button>
+      </div>
+      <h3>La paroi, couche par couche</h3>
+      <p id="hivCompo"></p>
+      <p>Regarde la <b>loupe</b> en bas de la maquette : la couleur montre la température dans l'épaisseur.</p>
+      <div class="retenir"><b>Ce qu'on observe</b>La température chute <b>presque entièrement dans l'isolant</b>. Le parpaing, lui, reste froid, presque comme dehors.</div>
+      <h3>λ (lambda) : la « facilité » à laisser passer la chaleur</h3>
+      <p>Chaque matériau a une <b>conductivité thermique λ</b> (en W/m.K). <b>Plus λ est petit, plus le matériau isole.</b></p>
+      <div class="lamb" id="lambBars"></div>
+      <p id="lambTxt"></p>
+      <div class="approf calc" id="calcR"></div>
+      <h3>Et sans isolant ?</h3>
+      <div class="row"><button class="btn" id="bSans">Retirer l'isolant</button></div>
+      <div class="kpi" id="hivKpi"></div>
+      <div class="vig hidden" id="hivSans">Sans isolant, la face intérieure du mur descend vers <b id="tsiSans"></b> : on a froid près du mur même avec 20 °C dans la pièce (« effet paroi froide »), et l'humidité de l'air peut s'y condenser (moisissures).</div>
+      <div class="row"><button class="btn pri" data-go="ete">Et l'été ? →</button></div>
+    </div>
+
+    <!-- ================= ÉTÉ ================= -->
+    <div class="ch hidden" data-ch="ete">
+      <h2>2. Été : le déphasage</h2>
+      <p>L'été, c'est l'inverse : la chaleur vient <b>de dehors</b>. Le soleil chauffe la façade et surtout les <b>tuiles</b> : sous la toiture, l'air des combles peut dépasser <b>45 °C</b> l'après-midi.</p>
+      <p>La chaleur met du temps à traverser la paroi : ce retard s'appelle le <b>déphasage</b> (en heures).</p>
+      <div class="row">
+        <span>Paroi :</span><button class="btn" data-paroi="mur">Mur</button><button class="btn on" data-paroi="combles">Plafond sous combles</button>
+      </div>
+      <div class="row"><span>Isolant :</span><button class="btn on" data-isoq="lv">Laine de verre</button><button class="btn" data-isoq="fbs">Fibre de bois</button></div>
+      <p style="font-size:.88rem;color:var(--mute)">Les deux isolent <b>autant l'hiver</b> (même résistance thermique). Lance la journée avec ▶ sous la maquette.</p>
+      <div class="kpi" id="eteKpi"></div>
+      <canvas class="chart" id="eteChart"></canvas>
+      <p style="font-size:.82rem;color:var(--mute)">Rouge : température dehors (ou dans les combles). Orange : chaleur qui arrive dans la pièce. La flèche, c'est le déphasage.</p>
+      <div class="retenir"><b>Pourquoi c'est utile</b>Avec un grand déphasage (8 à 12 h), la chaleur de 15 h arrive dans la chambre <b>au milieu de la nuit</b> : on peut alors ouvrir les fenêtres pour l'évacuer. Avec un petit déphasage, elle arrive en fin d'après-midi, quand il fait déjà chaud.</div>
+      <div class="retenir"><b>Et l'amortissement ?</b>En traversant la paroi, la vague de chaleur <b>s'affaiblit</b> aussi : moins il en reste à l'arrivée, mieux c'est.</div>
+      <div class="approf">
+        <h3>De quoi dépend le déphasage ?</h3>
+        <p>λ ne suffit pas ! Pour retarder la chaleur, un matériau doit aussi pouvoir la <b>stocker</b> :</p>
+        <ul>
+          <li><b>ρ (rhô), la masse volumique</b> en kg/m³ : un isolant lourd (fibre de bois ≈ 55 à 160 kg/m³) stocke plus qu'un isolant très léger (laine de verre ≈ 12 à 15 kg/m³).</li>
+          <li><b>c, la capacité thermique</b> en J/kg.K : l'énergie nécessaire pour chauffer 1 kg de 1 °C. Le bois (≈ 2 100) en stocke deux fois plus que les laines minérales (≈ 1 030).</li>
+          <li><b>L'épaisseur e</b> : plus la paroi est épaisse, plus le trajet est long.</li>
+        </ul>
+        <p>Retiens : <b>λ petit</b> pour isoler, <b>ρ × c grand</b> pour déphaser. Les biosourcés denses cumulent les deux.</p>
+        <div class="calc" id="calcD"></div>
+      </div>
+      <div class="vig">Le déphasage n'est qu'un des moyens du confort d'été. Volets fermés le jour, aération la nuit, protections solaires et inertie des murs et des planchers comptent autant.</div>
+      <div class="row"><button class="btn pri" data-go="iso">Découvrir les isolants →</button></div>
+    </div>
+
+    <!-- ================= ISOLANTS ================= -->
+    <div class="ch hidden" data-ch="iso">
+      <h2>3. Les isolants</h2>
+      <p>Trois grandes familles. Clique sur un isolant pour ouvrir sa fiche et le voir dans la maquette (mode <b>Matériaux</b>).</p>
+      <div id="famDefs"></div>
+      <div class="filters" id="filters">
+        <button class="btn on" data-f="all">Tous</button><button class="btn" data-f="mineral">Minéraux</button>
+        <button class="btn" data-f="bio">Biosourcés</button><button class="btn" data-f="synth">Synthétiques</button><button class="btn" data-f="mince">À part</button>
+      </div>
+      <div class="grid-iso" id="gridIso"></div>
+      <div class="fiche" id="fiche"></div>
+    </div>
+
+    <!-- ================= BANC ================= -->
+    <div class="ch hidden" data-ch="banc">
+      <h2>4. Banc d'essai</h2>
+      <p>Choisis une paroi et un isolant, puis lance la journée (▶). Tous les isolants sont réglés pour <b>isoler autant l'hiver</b> : seule l'épaisseur change.</p>
+      <div class="row"><span>Paroi :</span><button class="btn" data-paroi="mur">Mur</button><button class="btn on" data-paroi="combles">Plafond sous combles</button></div>
+      <div class="row"><label for="selIso">Isolant :</label><select id="selIso" class="btn" style="flex:1"></select></div>
+      <div class="kpi" id="bancKpi"></div>
+      <p id="bancNote" class="vig hidden"></p>
+      <canvas class="chart" id="bancChart"></canvas>
+      <h3>Mes essais</h3>
+      <table id="tabEssais"><thead><tr><th>Isolant</th><th>Paroi</th><th>Épaisseur</th><th>Déphasage</th><th>Pic dedans</th><th class="approf">Reste de la vague</th><th>Confort d'été</th></tr></thead><tbody></tbody></table>
+      <div class="row"><button class="btn" id="bClass" disabled>Classement complet (après 3 essais)</button></div>
+      <div id="classement"></div>
+    </div>
+
+    <!-- ================= À RETENIR ================= -->
+    <div class="ch hidden" data-ch="retenir">
+      <h2>5. À retenir</h2>
+      <div class="retenir"><b>Hiver : isoler</b>La chaleur va du chaud vers le froid. L'isolant freine ce passage : c'est dans l'isolant que la température chute. <b>Plus λ est petit, plus le matériau isole.</b></div>
+      <div class="retenir"><b>Été : déphaser</b>Le déphasage est le temps (en heures) que met la chaleur du jour pour traverser la paroi. On vise <b>8 à 12 h</b> sous les combles pour que la chaleur arrive la nuit.</div>
+      <div class="retenir"><b>Deux isolants qui isolent autant l'hiver ne protègent pas pareil l'été</b>Les isolants <b>denses</b> qui stockent la chaleur (fibre de bois, liège, ouate, paille) déphasent beaucoup. Les isolants <b>très légers</b> (laine de verre, polystyrène, polyuréthane, laine de mouton) déphasent peu.</div>
+      <div class="retenir"><b>Trois familles</b><span class="pill f-mineral">Minéral</span> laine de verre, laine de roche, verre cellulaire · <span class="pill f-bio">Biosourcé</span> fibre de bois, ouate, chanvre, lin, coton, mouton, liège, paille · <span class="pill f-synth">Synthétique</span> PSE, XPS, polyuréthane.</div>
+      <div class="retenir approf"><b>Les trois grandeurs</b>λ (W/m.K) pour isoler ; ρ (kg/m³) et c (J/kg.K) pour stocker la chaleur et déphaser ; l'épaisseur e pour les deux.</div>
+      <div class="vig">Sécurité : les laines minérales irritent la peau et les yeux. Gants, lunettes, masque FFP2 et manches longues. Masque aussi pour la découpe et le soufflage des autres isolants.</div>
+      <div class="row"><a class="btn pri" href="planche-isolants.html">Planche A4 à imprimer</a><span style="font-size:.8rem;color:var(--mute)">puis Ctrl + P (Cmd + P sur Mac)</span></div>
+      <div class="row"><button class="btn pri" data-go="eval">Passer l'évaluation →</button></div>
+    </div>
+
+    <!-- ================= ÉVALUATION ================= -->
+    <div class="ch hidden" data-ch="eval">
+      <h2>6. Évaluation sur 20</h2>
+      <p>10 questions, 2 points chacune. <span class="decouv">Version <b>Découverte</b>.</span><span class="approf">Version <b>Approfondi</b>.</span> La correction s'affiche après chaque réponse.</p>
+      <div id="quiz"></div>
+      <div class="row"><button class="btn" id="bRestart">Recommencer</button></div>
+    </div>
+  </aside>
+</div>
+<footer><span>Modèle pédagogique : calcul en régime périodique 24 h (NF EN ISO 13786) sur une paroi plane, valeurs usuelles de matériaux, épaisseur d'isolant calculée pour une même résistance thermique. Ce n'est pas une étude thermique réglementaire : chaque produit réel a sa fiche technique (certificat ACERMI).</span><a class="approf pdf" href="fiches-isolants.html" title="Fiches des isolants à imprimer ou enregistrer en PDF (Ctrl + P)"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 3h10v4H7zM5 8h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2zm4 7v3h6v-3zm8-4a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>Fiches PDF</a></footer>
+
+<div class="modal hidden zoomimg" id="mZoom"><div><button class="x" data-close>×</button><img id="zoomImg" alt=""></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/thermique.js"></script>
+<script src="js/isolants.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

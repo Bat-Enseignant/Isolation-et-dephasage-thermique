@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Planche — les isolants et le déphasage</title>
+<meta name="claude:search" content="Planche A4 imprimable qui résume les isolants du bâtiment par famille, avec leur conductivité, leur densité, l'épaisseur pour isoler autant et leur déphasage sous combles.">
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  @page{size:A4;margin:10mm}
+  html{color-scheme:light}
+  body{font-family:Barlow,sans-serif;color:#1c2026;margin:0;background:#e9e7e2}
+  .page{width:190mm;margin:10px auto;background:#fff;padding:0;box-sizing:border-box}
+  @media print{body{background:#fff}.page{margin:0;width:auto}.noprint{display:none}}
+  h1{font-family:"Barlow Condensed";font-size:20pt;margin:0}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #d9572b;padding-bottom:3px}
+  .id{font-size:9pt}
+  .id span{display:inline-block;border-bottom:1px solid #999;width:42mm;margin-left:2mm}
+  table{border-collapse:collapse;width:100%;font-size:8pt;margin-top:3mm}
+  th{font-family:"Barlow Condensed";font-size:9pt;background:#f1efea;text-align:left}
+  th,td{border:0.6px solid #c9c5bd;padding:1.2mm 1.4mm;vertical-align:top}
+  .sw{display:inline-block;width:9px;height:9px;border:1px solid #0004;margin-right:3px;vertical-align:-1px}
+  .fam td{background:#fafaf8;font-family:"Barlow Condensed";font-size:9.5pt;font-weight:600}
+  .bar{height:7px;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:3px}
+  .box{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin-top:3mm;font-size:8.6pt}
+  .box div{border:1px solid #c9c5bd;border-radius:2mm;padding:2mm 3mm}
+  .box b.t{font-family:"Barlow Condensed";font-size:10.5pt;display:block}
+  .vig{border-color:#e0a800!important;background:#fff8e3}
+  .noprint{text-align:center;margin:8px;font-family:Barlow}
+  .noprint button{font:inherit;padding:6px 14px}
+  small{color:#555}
+</style>
+</head>
+<body>
+<div class="noprint"><a href="index.html">← Retour au cours</a> · <button onclick="window.print()">Imprimer</button> — si rien ne se passe : Ctrl + P (Cmd + P sur Mac)</div>
+<div class="page" id="page">
+  <div class="top"><h1>Les isolants et le déphasage</h1><div class="id">Nom <span></span> Classe <span style="width:22mm"></span></div></div>
+  <table id="t"><thead><tr><th>Isolant</th><th>λ (W/m.K)</th><th>ρ (kg/m³)</th><th>Épaisseur pour isoler autant (combles)</th><th>Déphasage combles</th><th>Point fort</th><th>Limite</th></tr></thead><tbody></tbody></table>
+  <div class="box">
+    <div><b class="t">Isoler (hiver)</b>La chaleur va du chaud vers le froid. <b>Plus λ est petit, plus le matériau isole.</b> La température chute surtout dans l'isolant. R = e / λ : plus R est grand, mieux on isole.</div>
+    <div><b class="t">Déphaser (été)</b>Le déphasage est le retard (en heures) de la chaleur à travers la paroi. Visé sous les combles : <b>8 à 12 h</b>, pour que la chaleur de l'après-midi arrive la nuit. Il faut un isolant <b>lourd (ρ)</b> qui <b>stocke la chaleur (c)</b>.</div>
+    <div><b class="t">Les familles</b><b style="color:#5b8def">Minéral</b> : roche ou verre fondus. <b style="color:#3fa34d">Biosourcé</b> : bois, plantes, animaux, papier ou textile recyclés ; stocke du carbone. <b style="color:#e07b39">Synthétique</b> : issu du pétrole.</div>
+    <div class="vig"><b class="t">Sécurité et vigilance</b>Laines minérales : gants, lunettes, masque FFP2, manches longues. Masque pour la découpe et le soufflage. Les isolants synthétiques et biosourcés se protègent du feu (parement). Un isolant mince ne remplace pas un isolant épais.</div>
+  </div>
+  <p style="font-size:7.5pt;color:#555;margin:2mm 0 0">Valeurs usuelles, calculées pour le plafond sous combles de la maquette (même résistance thermique R = 7,5 m².K/W, méthode NF EN ISO 13786). Chaque produit réel a sa fiche technique (certificat ACERMI).</p>
+</div>
+<script src="js/thermique.js"></script>
+<script src="js/isolants.js"></script>
+<script>
+(function(){
+  const {MAT,PAROIS,ISO,FAMILLES}=DATA, fr=(v,d)=>v.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+  const P=PAROIS.combles, rows=[];
+  const lag=iso=>{const e=Math.round(P.Rcible*iso.lam/0.005)*0.005;const L=[{lam:iso.lam,rho:iso.rho.combles,c:iso.c,e},{...MAT.platre,e:0.01}];return [THERMIQUE.analyse(L,P.Rse,P.Rsi).dephasage,e];};
+  const all=ISO.filter(i=>!i.horsBanc).map(i=>[i,...lag(i)]); const mx=Math.max(...all.map(a=>a[1]));
+  ['mineral','bio','synth'].forEach(f=>{
+    rows.push(`<tr class="fam"><td colspan="7" style="color:${FAMILLES[f].couleur}">${FAMILLES[f].nom}s</td></tr>`);
+    all.filter(a=>a[0].fam===f).forEach(([i,d,e])=>rows.push(`<tr><td><span class="sw" style="background:${i.couleur}"></span>${i.nom}</td><td>${fr(i.lam,3)}</td><td>${i.rho.combles}</td><td>${Math.round(e*1000)} mm</td><td><span class="bar" style="width:${d/mx*18}mm;background:${FAMILLES[f].couleur}"></span><b>${fr(d,1)} h</b></td><td>${i.plus[0]}</td><td>${i.moins[0]}</td></tr>`));
+  });
+  rows.push(`<tr class="fam"><td colspan="7" style="color:#9a8fb3">À part : isolant mince réfléchissant — pas de λ comparable, presque aucun déphasage, ne remplace pas un isolant épais.</td></tr>`);
+  document.querySelector('#t tbody').innerHTML=rows.join('');
+})();
+</script>
+</body>
+</html>

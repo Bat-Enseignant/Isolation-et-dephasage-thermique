@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Fiches des isolants — à imprimer en PDF</title>
+<meta name="claude:search" content="Recueil imprimable des fiches détaillées des isolants du bâtiment : minéraux, biosourcés, synthétiques et isolant mince. Chaque fiche donne l'origine, la fabrication, les formes, les usages, λ, ρ, c, le déphasage, le feu, la vapeur d'eau, l'environnement, la sécurité, les points forts et les limites.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  @page{size:A4;margin:10mm}
+  html{color-scheme:light}
+  body{font-family:Barlow,sans-serif;color:#1c2026;margin:0;background:#e9e7e2;font-size:9pt}
+  .sheet{width:190mm;margin:10px auto;background:#fff;padding:0;box-sizing:border-box}
+  @media print{body{background:#fff}.sheet{margin:0;width:auto}.noprint{display:none}.brk{break-after:page}}
+  @media screen{.sheet{padding:6mm}}
+  h1{font-family:"Barlow Condensed";font-size:20pt;margin:0}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #d9572b;padding-bottom:3px;margin-bottom:3mm}
+  .id span{display:inline-block;border-bottom:1px solid #999;width:40mm;margin-left:2mm}
+  .fiche{border:1px solid #c9c5bd;border-radius:2mm;padding:2.5mm 3.5mm;margin-bottom:3mm;break-inside:avoid}
+  .fiche h2{font-family:"Barlow Condensed";font-size:14pt;margin:0;display:flex;align-items:center;gap:6px}
+  .sw{width:12px;height:12px;border:1px solid #0004;border-radius:2px;display:inline-block}
+  .pill{font-family:Barlow;font-size:7.5pt;color:#fff;padding:1px 6px;border-radius:9px;font-weight:600}
+  .kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:2mm;margin:2mm 0}
+  .kpi div{background:#f4f2ee;border-radius:1.5mm;padding:1mm 2mm}
+  .kpi small{display:block;color:#555;font-size:7pt}
+  .kpi b{font-family:"Barlow Condensed";font-size:11pt}
+  dl{display:grid;grid-template-columns:27mm 1fr;gap:.6mm 3mm;margin:1mm 0}
+  dt{color:#555;font-weight:600} dd{margin:0}
+  .pm{display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin-top:1mm}
+  .pm ul{margin:.3mm 0;padding-left:4mm}
+  .pm b{font-family:"Barlow Condensed";font-size:10pt}
+  .note{background:#fff8e3;border-left:3px solid #e0a800;padding:1mm 2mm;margin-top:1.5mm}
+  .intro{font-size:8.6pt;margin:0 0 3mm}
+  .noprint{text-align:center;margin:8px;font-family:Barlow;font-size:11pt}
+  .noprint button{font:inherit;padding:6px 14px}
+</style>
+</head>
+<body>
+<div class="noprint"><a href="index.html">← Retour au cours</a> · <button onclick="window.print()">Imprimer / PDF</button> — si rien ne se passe : Ctrl + P (Cmd + P sur Mac), puis « Enregistrer au format PDF »</div>
+<div class="sheet" id="sheet">
+  <div class="top"><h1>Les fiches des isolants</h1><div class="id">Nom <span></span> Classe <span style="width:20mm"></span></div></div>
+  <p class="intro"><b>Comment lire une fiche ?</b> λ : plus il est petit, plus le matériau isole. ρ (rhô) : masse volumique. c : capacité à stocker la chaleur. « Pour isoler autant » : épaisseur qui donne la même isolation l'hiver (R = 7,5 sous les combles, R = 3,7 dans le mur de la maquette). Déphasage : retard de la chaleur d'été, calculé sur la paroi complète de la maquette.</p>
+  <div id="list"></div>
+  <p style="font-size:7.5pt;color:#555">Valeurs usuelles de produits courants : chaque produit réel a sa fiche technique (certificat ACERMI pour λ, FDES pour l'environnement). Prix : € bon marché, €€€ cher.</p>
+</div>
+<script src="js/thermique.js"></script>
+<script src="js/isolants.js"></script>
+<script>
+{
+  const { MAT, PAROIS, ISO, FAMILLES, PRIX } = DATA;
+  const fr = (v, d) => v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function calc(p, iso) {
+    const P = PAROIS[p], e = Math.round(P.Rcible * iso.lam / 0.005) * 0.005, L = [];
+    P.ext.forEach((k, i) => L.push({ ...MAT[k], e: P.epExt[i] }));
+    L.push({ lam: iso.lam, rho: iso.rho[p], c: iso.c, e });
+    P.int.forEach((k, i) => L.push({ ...MAT[k], e: P.epInt[i] }));
+    return { e, lag: THERMIQUE.analyse(L, P.Rse, P.Rsi).dephasage };
+  }
+  const order = ['mineral', 'bio', 'synth', 'mince'];
+  const list = order.flatMap(f => ISO.filter(i => i.fam === f));
+  const html = list.map((i, n) => {
+    const F = FAMILLES[i.fam], ok = !i.horsBanc;
+    const c = ok && calc('combles', i), m = ok && calc('mur', i);
+    const rho = i.rho ? (i.rho.mur === i.rho.combles ? i.rho.mur : i.rho.combles + ' à ' + i.rho.mur) : '—';
+    const kpi = ok ? `<div class="kpi">
+        <div><small>λ (W/m.K)</small><b>${fr(i.lam, 3)}</b></div>
+        <div><small>ρ (kg/m³)</small><b>${rho}</b></div>
+        <div><small>c (J/kg.K)</small><b>${i.c}</b></div>
+        <div><small>Pour isoler autant</small><b>${Math.round(c.e * 1000)} mm</b> <small>combles · ${Math.round(m.e * 1000)} mm mur</small></div>
+        <div><small>Déphasage</small><b>${fr(c.lag, 1)} h</b> <small>combles · ${fr(m.lag, 1)} h mur</small></div></div>` : '';
+    return `<div class="fiche${n % 2 === 1 && n < list.length - 1 ? ' brk' : ''}">
+      <h2><span class="sw" style="background:${i.couleur}"></span>${esc(i.nom)} <span class="pill" style="background:${F.couleur}">${F.nom}</span></h2>
+      ${kpi}
+      <dl>
+        <dt>Origine</dt><dd>${esc(i.origine)}</dd>
+        <dt>Fabrication</dt><dd>${esc(i.fab)}</dd>
+        <dt>Formes</dt><dd>${esc(i.formes)}</dd>
+        <dt>Où l'utiliser</dt><dd>${esc(i.usages)}</dd>
+        <dt>Feu</dt><dd>${esc(i.feu)}</dd>
+        <dt>Eau et vapeur</dt><dd>${esc(i.eau)} (μ ≈ ${esc(i.mu)})</dd>
+        <dt>Acoustique</dt><dd>${esc(i.acou)}</dd>
+        <dt>Environnement</dt><dd>${esc(i.env)}</dd>
+        <dt>Sécurité</dt><dd>${esc(i.sante)}</dd>
+        <dt>Prix</dt><dd>${PRIX[i.prix]}</dd>
+      </dl>
+      <div class="pm"><div><b style="color:#2e9e55">Points forts</b><ul>${i.plus.map(x => '<li>' + esc(x) + '</li>').join('')}</ul></div><div><b style="color:#cf3b3b">Limites</b><ul>${i.moins.map(x => '<li>' + esc(x) + '</li>').join('')}</ul></div></div>
+      ${i.noteBanc ? '<div class="note">' + esc(i.noteBanc) + '</div>' : ''}
+    </div>`;
+  }).join('');
+  document.getElementById('list').innerHTML = html;
+}
+</script>
+</body>
+</html>
